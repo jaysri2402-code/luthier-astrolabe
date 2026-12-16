@@ -94,6 +94,15 @@
     localStorage.setItem(SAVE_KEY, '{corrupted_json');
     const recovered = loadProgress();
     assert('loadProgress recovers safely from corrupted JSON', recovered.unlockedLevel === 1);
+
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ unlockedLevel: 99 }));
+    const clamped = loadProgress();
+    assert('loadProgress clamps out-of-range unlockedLevel and fills missing fields',
+      clamped.unlockedLevel === 5 &&
+      typeof clamped.completedLevels === 'object' &&
+      typeof clamped.bestScores === 'object' &&
+      typeof clamped.bestTimes === 'object'
+    );
     localStorage.removeItem(SAVE_KEY);
 
     summaryEl.textContent = `Executed: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`;
