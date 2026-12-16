@@ -343,9 +343,11 @@ function updateRigPanelUI(rig) {
   document.getElementById('rig-panel-title').textContent = rig.name;
   document.getElementById('rig-panel-id').textContent = rig.id;
   document.getElementById('rig-altitude').textContent = `${Math.round(rig.currentAltitude)}° / ${rig.targetAltitude}°`;
+  const altOff = Math.round(shortestAngleDistance(rig.currentAltitude, rig.targetAltitude));
+  const bearOff = Math.round(shortestAngleDistance(rig.currentBearing, rig.targetBearing));
   document.getElementById('rig-accuracy').textContent = rig.aligned
-    ? `Bearing ${getBearingAccuracy(rig)}%`
-    : `${getAlignmentAccuracy(rig)}%`;
+    ? `Bearing ${getBearingAccuracy(rig)}% (${bearOff}° off)`
+    : `${getAlignmentAccuracy(rig)}% (${altOff}° off)`;
   document.getElementById('rig-bearing').textContent = `${Math.round(rig.currentBearing)}° / ${rig.targetBearing}°`;
   document.getElementById('rig-aligned').textContent = rig.triangulated
     ? 'Bearing Locked'
