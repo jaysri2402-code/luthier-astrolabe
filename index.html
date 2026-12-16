@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G1651: Luthier Astrolabe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="workshop-shell">
+    <header id="game-header">
+      <h1 id="game-title">G1651: Luthier Astrolabe</h1>
+      <div id="top-hud" aria-label="Game Status HUD">
+        <div class="hud-item">
+          <span class="hud-label">Bench</span>
+          <span id="hud-level" class="hud-value">1 / 5</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Thermal Phase</span>
+          <span id="hud-thermal" class="hud-value">Expansion 20.0°C</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Tension</span>
+          <div class="hud-meter">
+            <div id="hud-tension-fill" class="hud-meter-fill"></div>
+          </div>
+          <span id="hud-tension-val" class="hud-subvalue">0%</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Bearings</span>
+          <span id="hud-bearings" class="hud-value">0 / 2 (0%)</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Until Dawn</span>
+          <span id="hud-dawn" class="hud-value">02:00</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="game-container">
+      <canvas id="game-canvas" width="960" height="640"></canvas>
+      <section id="rig-panel" class="rig-panel hidden" aria-label="Astrolabe Rig Readings">
+        <div class="rig-panel-header">
+          <h2 id="rig-panel-title">Astrolabe Rig</h2>
+          <span id="rig-panel-id" class="rig-badge">RIG-01</span>
+        </div>
+        <div class="dial-wrapper">
+          <canvas id="dial-canvas" width="220" height="220"></canvas>
+        </div>
+        <div id="rig-feedback" class="rig-feedback">Use Q/R to rotate, Shift for fine, Space to confirm</div>
+        <div class="rig-readings-grid">
+          <div class="rig-reading">
+            <span class="rig-label">Altitude Angle</span>
+            <span id="rig-altitude" class="rig-value">0° / 45°</span>
+          </div>
+          <div class="rig-reading">
+            <span class="rig-label">Accuracy</span>
+            <span id="rig-accuracy" class="rig-value">0%</span>
+          </div>
+          <div class="rig-reading">
+            <span class="rig-label">Bearing Angle</span>
+            <span id="rig-bearing" class="rig-value">0° / 120°</span>
+          </div>
+          <div class="rig-reading">
+            <span class="rig-label">Alignment</span>
+            <span id="rig-aligned" class="rig-value">Unaligned</span>
+          </div>
+        </div>
+        <div class="rig-panel-footer">
+          <span class="rig-hint"><kbd>Q</kbd>/<kbd>R</kbd> Alt &middot; <kbd>Z</kbd>/<kbd>X</kbd> Bearing &middot; <kbd>Shift</kbd> Fine &middot; <kbd>Space</kbd> Confirm &middot; <kbd>Esc</kbd> Close</span>
+          <button id="btn-close-rig" type="button" class="workshop-btn">Close</button>
+        </div>
+      </section>
+
+      <section id="level-complete-panel" class="rig-panel hidden" aria-label="Level Completed">
+        <div class="rig-panel-header">
+          <h2 id="complete-title">Level 1 Completed</h2>
+          <span class="rig-badge">Victory</span>
+        </div>
+        <div class="rig-readings-grid">
+          <div class="rig-reading">
+            <span class="rig-label">Final Score</span>
+            <span id="complete-score" class="rig-value">0</span>
+          </div>
+          <div class="rig-reading">
+            <span class="rig-label">Time Remaining</span>
+            <span id="complete-time" class="rig-value">00:00</span>
+          </div>
+          <div class="rig-reading">
+            <span class="rig-label">Alignment Accuracy</span>
+            <span id="complete-accuracy" class="rig-value">100%</span>
+          </div>
+        </div>
+        <div class="rig-panel-footer">
+          <button id="btn-replay-level" type="button" class="workshop-btn">Replay Level</button>
+          <button id="btn-complete-menu" type="button" class="workshop-btn">Main Menu</button>
+          <button id="btn-next-level" type="button" class="workshop-btn" disabled>Next Level</button>
+        </div>
+      </section>
+
+      <section id="menu-screen" class="overlay-screen" aria-label="Main Menu">
+        <h2 class="overlay-title">G1651: Luthier Astrolabe</h2>
+        <p class="overlay-subtitle">Align altitude rings &amp; triangulate star bearings before dawn.</p>
+        <div class="menu-buttons">
+          <button id="btn-play" type="button" class="workshop-btn primary">Play Game</button>
+          <button id="btn-continue" type="button" class="workshop-btn">Continue Game</button>
+          <button id="btn-level-select" type="button" class="workshop-btn">Level Selection</button>
+          <button id="btn-how-to-play" type="button" class="workshop-btn">How to Play</button>
+          <button id="btn-controls" type="button" class="workshop-btn">Controls</button>
+          <button id="btn-settings" type="button" class="workshop-btn">Settings</button>
+        </div>
+      </section>
+
+      <section id="level-select-screen" class="overlay-screen hidden" aria-label="Level Selection">
+        <h2 class="overlay-title">Select Workshop Bench</h2>
+        <div id="level-grid" class="level-grid"></div>
+        <button id="btn-levels-back" type="button" class="workshop-btn">Back to Menu</button>
+      </section>
+
+      <section id="how-to-play-screen" class="overlay-screen hidden" aria-label="How to Play">
+        <h2 class="overlay-title">How to Play</h2>
+        <ul class="info-list">
+          <li><strong>Objective:</strong> Calibrate astrolabe rigs and triangulate star bearings before dawn.</li>
+          <li><strong>Altitude Ring:</strong> Press <kbd>E</kbd> near a rig, use <kbd>Q</kbd>/<kbd>R</kbd> to align, and <kbd>Space</kbd> to confirm.</li>
+          <li><strong>Star Bearing:</strong> Use <kbd>Z</kbd>/<kbd>X</kbd> to aim the bearing ray and <kbd>Space</kbd> to lock it.</li>
+          <li><strong>Thermal Cycles:</strong> Expansion and Contraction phases drift calibrated rings—recalibrate if needed.</li>
+          <li><strong>String Barriers:</strong> High tension activates barriers. Press <kbd>F</kbd> at Tuning Pegs to release tension.</li>
+        </ul>
+        <button id="btn-howto-back" type="button" class="workshop-btn">Back to Menu</button>
+      </section>
+
+      <section id="controls-screen" class="overlay-screen hidden" aria-label="Controls">
+        <h2 class="overlay-title">Controls</h2>
+        <ul class="info-list">
+          <li><kbd>WASD</kbd> / <kbd>Arrows</kbd> — Player movement</li>
+          <li><kbd>E</kbd> — Interact with astrolabe</li>
+          <li><kbd>Q</kbd> / <kbd>R</kbd> — Rotate altitude ring</li>
+          <li><kbd>Z</kbd> / <kbd>X</kbd> — Rotate bearing ring</li>
+          <li><kbd>Shift</kbd> — Fine ring adjustment</li>
+          <li><kbd>Space</kbd> — Confirm alignment or bearing</li>
+          <li><kbd>F</kbd> — Release string tension</li>
+          <li><kbd>Esc</kbd> — Close instrument interaction</li>
+          <li><kbd>P</kbd> — Pause or resume</li>
+        </ul>
+        <button id="btn-controls-back" type="button" class="workshop-btn">Back</button>
+      </section>
+
+      <section id="settings-screen" class="overlay-screen hidden" aria-label="Settings">
+        <h2 class="overlay-title">Settings</h2>
+        <div class="settings-group">
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input id="setting-master-vol" type="range" min="0" max="100" value="80">
+          </label>
+          <label class="setting-row">
+            <span>SFX Volume</span>
+            <input id="setting-sfx-vol" type="range" min="0" max="100" value="80">
+          </label>
+          <label class="setting-row">
+            <span>Ambient Volume</span>
+            <input id="setting-ambient-vol" type="range" min="0" max="100" value="50">
+          </label>
+          <label class="setting-row">
+            <span>Reduced Motion</span>
+            <input id="setting-reduced-motion" type="checkbox">
+          </label>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-mute-toggle" type="button" class="workshop-btn">Mute Audio</button>
+          <button id="btn-reset-progress" type="button" class="workshop-btn danger">Reset Progress</button>
+          <button id="btn-settings-back" type="button" class="workshop-btn">Back to Menu</button>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="overlay-screen hidden" aria-label="Paused">
+        <h2 class="overlay-title">Workshop Paused</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" type="button" class="workshop-btn primary">Resume</button>
+          <button id="btn-pause-restart" type="button" class="workshop-btn">Restart Level</button>
+          <button id="btn-pause-controls" type="button" class="workshop-btn">Controls</button>
+          <button id="btn-pause-menu" type="button" class="workshop-btn">Main Menu</button>
+        </div>
+      </section>
+
+      <section id="game-over-screen" class="overlay-screen hidden" aria-label="Game Over">
+        <h2 class="overlay-title">Dawn Has Arrived</h2>
+        <p class="overlay-subtitle">Triangulation failed before sunrise.</p>
+        <div class="menu-buttons">
+          <button id="btn-gameover-restart" type="button" class="workshop-btn primary">Restart Level</button>
+          <button id="btn-gameover-menu" type="button" class="workshop-btn">Main Menu</button>
+        </div>
+      </section>
+
+      <section id="final-victory-screen" class="overlay-screen hidden" aria-label="Final Victory">
+        <p class="hud-label">G1651: Luthier Astrolabe</p>
+        <h2 class="overlay-title">The Final Constellation Complete</h2>
+        <p class="overlay-subtitle">Congratulations! You Have Mastered the Luthier Astrolabe.</p>
+        <div class="rig-readings-grid">
+          <div class="rig-reading">
+            <span class="rig-label">Levels Completed</span>
+            <span class="rig-value">5 / 5</span>
+          </div>
+          <div class="rig-reading">
+            <span class="rig-label">Cumulative Score</span>
+            <span id="final-victory-score" class="rig-value">0</span>
+          </div>
+          <div class="rig-reading">
+            <span class="rig-label">Time Remaining</span>
+            <span id="final-victory-time" class="rig-value">00:00</span>
+          </div>
+          <div class="rig-reading">
+            <span class="rig-label">Avg Alignment</span>
+            <span id="final-victory-accuracy" class="rig-value">100%</span>
+          </div>
+        </div>
+        <p class="hud-subvalue">Developed by Akshithaa K S</p>
+        <div class="menu-buttons">
+          <button id="btn-play-again" type="button" class="workshop-btn primary">Play Again</button>
+          <button id="btn-victory-menu" type="button" class="workshop-btn">Main Menu</button>
+        </div>
+      </section>
+    </main>
+
+    <footer id="controls-panel" aria-label="Controls Panel">
+      <div class="controls-hints">
+        <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+        <span><kbd>Click</kbd> Select Rig</span>
+        <span><kbd>Q</kbd> / <kbd>E</kbd> Rotate Ring</span>
+        <span><kbd>Space</kbd> Lock Bearing</span>
+      </div>
+      <div class="controls-actions">
+        <button id="btn-reset" type="button" class="workshop-btn">Reset Bench</button>
+        <button id="btn-pause" type="button" class="workshop-btn">Pause</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

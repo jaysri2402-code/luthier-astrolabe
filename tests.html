@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G1651: Luthier Astrolabe — Automated Tests</title>
+  <style>
+    body {
+      background: #120e0b;
+      color: #efe5d5;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      padding: 24px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    h1 { color: #c59b38; margin-bottom: 8px; }
+    #summary { margin-bottom: 16px; font-weight: 600; color: #5ec8f2; }
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: #1c1510;
+      border: 1px solid #3c291d;
+      border-radius: 6px;
+    }
+    .pass { color: #6ee7b7; font-weight: 700; }
+    .fail { color: #fca5a5; font-weight: 700; }
+    #sandbox { display: none; }
+  </style>
+</head>
+<body>
+  <h1>G1651: Luthier Astrolabe — Test Suite</h1>
+  <div id="summary">Running tests...</div>
+  <div id="results"></div>
+
+  <div id="sandbox">
+    <canvas id="game-canvas" width="960" height="640"></canvas>
+    <canvas id="dial-canvas" width="220" height="220"></canvas>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+  <script>
+    const resultsEl = document.getElementById('results');
+    const summaryEl = document.getElementById('summary');
+    let passed = 0;
+    let failed = 0;
+
+    function assert(name, condition) {
+      const row = document.createElement('div');
+      row.className = 'test-row';
+      const label = document.createElement('span');
+      label.textContent = name;
+      const status = document.createElement('span');
+      if (condition) {
+        passed++;
+        status.className = 'pass';
+        status.textContent = 'PASS';
+      } else {
+        failed++;
+        status.className = 'fail';
+        status.textContent = 'FAIL';
+      }
+      row.appendChild(label);
+      row.appendChild(status);
+      resultsEl.appendChild(row);
+    }
+
+    // 1. Levels & Progression
+    assert('LEVELS contains exactly 5 levels', Array.isArray(LEVELS) && LEVELS.length === 5);
+    assert('All 5 levels are marked implemented', LEVELS.every((l) => l.implemented === true));
+    assert('Level 1 requires 2 bearings, Level 5 requires 5', LEVELS[0].requiredBearings === 2 && LEVELS[4].requiredBearings === 5);
+
+    // 2. Angle Normalization & Shortest Distance
+    assert('normalizeAngle wraps negative and >360 angles', normalizeAngle(-30) === 330 && normalizeAngle(390) === 30);
+    assert('shortestAngleDistance handles 350 to 10 wrap', shortestAngleDistance(350, 10) === 20);
+
+    // 3. Geometric Ray Intersection
+    const hit = intersectRays({ x: 0, y: 100 }, 90, { x: 100, y: 0 }, 180);
+    assert('intersectRays finds valid perpendicular intersection', hit !== null && Math.abs(hit.x - 100) < 1 && Math.abs(hit.y - 100) < 1);
+    assert('intersectRays rejects parallel rays', intersectRays({ x: 0, y: 0 }, 90, { x: 0, y: 50 }, 90) === null);
+    assert('intersectRays rejects backward rays', intersectRays({ x: 0, y: 0 }, 270, { x: 100, y: 0 }, 90) === null);
+
+    // 4. AABB Collision Detection
+    assert('rectsOverlap detects overlapping boxes', rectsOverlap({ x: 0, y: 0, w: 20, h: 20 }, { x: 10, y: 10, w: 20, h: 20 }) === true);
+    assert('rectsOverlap returns false for separated boxes', rectsOverlap({ x: 0, y: 0, w: 20, h: 20 }, { x: 30, y: 30, w: 20, h: 20 }) === false);
+
+    // 5. Countdown Formatting
+    assert('formatTimeMMSS formats 125s as 02:05', formatTimeMMSS(125) === '02:05');
+    assert('formatTimeMMSS clamps negative values to 00:00', formatTimeMMSS(-10) === '00:00');
+
+    // 6. Saved Progress & Corrupted Data Recovery
+    localStorage.setItem(SAVE_KEY, '{corrupted_json');
+    const recovered = loadProgress();
+    assert('loadProgress recovers safely from corrupted JSON', recovered.unlockedLevel === 1);
+    localStorage.removeItem(SAVE_KEY);
+
+    summaryEl.textContent = `Executed: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`;
+  </script>
+</body>
+</html>
