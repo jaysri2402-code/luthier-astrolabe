@@ -703,6 +703,8 @@ function renderLevelSelectCards() {
     const unlocked = lvl.id <= prog.unlockedLevel;
     const completed = Boolean(prog.completedLevels[lvl.id]);
     const best = prog.bestScores[lvl.id] ?? 0;
+    const bestTime = prog.bestTimes[lvl.id];
+    const timeLabel = typeof bestTime === 'number' ? ` · ${formatTimeMMSS(bestTime)}` : '';
 
     const card = document.createElement('button');
     card.type = 'button';
@@ -711,7 +713,7 @@ function renderLevelSelectCards() {
     card.innerHTML = `
       <strong>${unlocked ? '' : '🔒 '}${lvl.name}</strong>
       <span class="hud-subvalue">Difficulty: ${lvl.difficulty || 'Normal'}</span>
-      <span class="hud-subvalue">${completed ? `Completed · Best: ${best}` : unlocked ? 'Unlocked' : 'Locked'}</span>
+      <span class="hud-subvalue">${completed ? `Completed · Best: ${best}${timeLabel}` : unlocked ? 'Unlocked' : 'Locked'}</span>
     `;
     if (unlocked) {
       card.addEventListener('click', () => {
