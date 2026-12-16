@@ -454,3 +454,20 @@ body {
   accent-color: var(--border-brass);
   width: 130px;
 }
+
+.workshop-btn:focus-visible,
+.level-card:focus-visible,
+.setting-row input:focus-visible {
+  outline: 2px solid var(--accent-celestial);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-value.critical {
+    animation: none;
+  }
+  .hud-meter-fill,
+  .workshop-btn {
+    transition: none;
+  }
+}
