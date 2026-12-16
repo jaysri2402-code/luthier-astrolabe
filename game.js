@@ -216,6 +216,21 @@ const gameState = {
   animationFrameId: null
 };
 
+function validateLevelsConfig() {
+  if (typeof LEVELS === 'undefined' || !Array.isArray(LEVELS) || LEVELS.length !== 5) {
+    return false;
+  }
+  return LEVELS.every((lvl) =>
+    lvl &&
+    typeof lvl.id === 'number' &&
+    typeof lvl.dawnDuration === 'number' && lvl.dawnDuration > 0 &&
+    typeof lvl.toleranceDeg === 'number' && lvl.toleranceDeg > 0 &&
+    typeof lvl.requiredBearings === 'number' && lvl.requiredBearings >= 2 &&
+    Array.isArray(lvl.rigs) && lvl.rigs.length >= lvl.requiredBearings &&
+    lvl.thermal && typeof lvl.thermal.cycleDuration === 'number'
+  );
+}
+
 function getCurrentLevelConfig() {
   if (typeof LEVELS !== 'undefined' && LEVELS[gameState.currentLevel - 1]) {
     return LEVELS[gameState.currentLevel - 1];
@@ -730,6 +745,11 @@ function showLevelCompletePanel() {
   document.getElementById('complete-score').textContent = String(gameState.score);
   document.getElementById('complete-time').textContent = formatTimeMMSS(gameState.dawnRemaining);
   document.getElementById('complete-accuracy').textContent = `${avgAcc}%`;
+  const bearingsEl = document.getElementById('complete-bearings');
+  if (bearingsEl) {
+    const locked = astrolabeRigs.filter((r) => r.triangulated).length;
+    bearingsEl.textContent = `${locked} / ${cfg.requiredBearings ?? locked}`;
+  }
 
   const nextBtn = document.getElementById('btn-next-level');
   if (nextBtn) {
@@ -917,6 +937,14 @@ function setupInput() {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
     }
+    if (e.code === 'KeyM' && !e.repeat) {
+      audioState.muted = !audioState.muted;
+      const muteBtn = document.getElementById('btn-mute-toggle');
+      if (muteBtn) muteBtn.textContent = audioState.muted ? 'Unmute Audio' : 'Mute Audio';
+      applyAudioVolumes();
+      savePrefs();
+      return;
+    }
     if (e.code === 'KeyP' && !e.repeat) {
       if (gameState.screen === 'PLAYING') {
         showScreen('PAUSED');
@@ -924,6 +952,16 @@ function setupInput() {
         showScreen('PLAYING');
       }
       return;
+    }
+    if (e.code === 'Escape' && !e.repeat) {
+      if (['LEVEL_SELECT', 'HOW_TO_PLAY', 'SETTINGS'].includes(gameState.screen)) {
+        showScreen('MENU');
+        return;
+      }
+      if (gameState.screen === 'CONTROLS') {
+        showScreen(gameState.previousScreen === 'PAUSED' ? 'PAUSED' : 'MENU');
+        return;
+      }
     }
     if (gameState.screen !== 'PLAYING') {
       return;
@@ -987,6 +1025,12 @@ function setupInput() {
     }
   });
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && gameState.screen === 'PLAYING') {
+      showScreen('PAUSED');
+    }
+  });
+
   const closeBtn = document.getElementById('btn-close-rig');
   if (closeBtn) {
     closeBtn.addEventListener('click', closeRigPanel);
@@ -1021,7 +1065,12 @@ function setupInput() {
     }
   });
   bindClick('btn-resume', () => showScreen('PLAYING'));
-  bindClick('btn-pause-restart', () => { resetLevel(); showScreen('PLAYING'); });
+  bindClick('btn-pause-restart', () => {
+    if (window.confirm('Restart the current level? Current level progress will be lost.')) {
+      resetLevel();
+      showScreen('PLAYING');
+    }
+  });
   bindClick('btn-pause-controls', () => showScreen('CONTROLS'));
   bindClick('btn-pause-menu', () => showScreen('MENU'));
   bindClick('btn-gameover-restart', () => { resetLevel(); showScreen('PLAYING'); });
@@ -1032,7 +1081,12 @@ function setupInput() {
 
   const resetBtn = document.getElementById('btn-reset');
   if (resetBtn) {
-    resetBtn.addEventListener('click', () => { resetLevel(); showScreen('PLAYING'); });
+    resetBtn.addEventListener('click', () => {
+      if (window.confirm('Restart the current level? Current level progress will be lost.')) {
+        resetLevel();
+        showScreen('PLAYING');
+      }
+    });
   }
 
   const replayBtn = document.getElementById('btn-replay-level');
