@@ -460,14 +460,21 @@ function getTutorialMessage() {
   return '';
 }
 
+function clampUnit(val, fallback) {
+  return typeof val === 'number' && Number.isFinite(val)
+    ? Math.max(0, Math.min(1, val))
+    : fallback;
+}
+
 function loadPrefs() {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return;
     const p = JSON.parse(raw);
-    if (typeof p.masterVol === 'number') audioState.masterVol = p.masterVol;
-    if (typeof p.sfxVol === 'number') audioState.sfxVol = p.sfxVol;
-    if (typeof p.ambientVol === 'number') audioState.ambientVol = p.ambientVol;
+    if (!p || typeof p !== 'object') return;
+    audioState.masterVol = clampUnit(p.masterVol, audioState.masterVol);
+    audioState.sfxVol = clampUnit(p.sfxVol, audioState.sfxVol);
+    audioState.ambientVol = clampUnit(p.ambientVol, audioState.ambientVol);
     if (typeof p.muted === 'boolean') audioState.muted = p.muted;
     if (typeof p.reducedMotion === 'boolean') audioState.reducedMotion = p.reducedMotion;
   } catch {
@@ -595,8 +602,22 @@ function loadProgress() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return getDefaultProgress();
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.unlockedLevel !== 'number') return getDefaultProgress();
-    return parsed;
+    if (!parsed || typeof parsed !== 'object') return getDefaultProgress();
+
+    const maxLvl = gameState.totalLevels || 5;
+    const rawLevel = parsed.unlockedLevel;
+    const unlockedLevel = (typeof rawLevel === 'number' && Number.isFinite(rawLevel))
+      ? Math.max(1, Math.min(maxLvl, Math.floor(rawLevel)))
+      : 1;
+
+    const isPlainObj = (o) => Boolean(o && typeof o === 'object' && !Array.isArray(o));
+
+    return {
+      unlockedLevel,
+      completedLevels: isPlainObj(parsed.completedLevels) ? parsed.completedLevels : {},
+      bestScores: isPlainObj(parsed.bestScores) ? parsed.bestScores : {},
+      bestTimes: isPlainObj(parsed.bestTimes) ? parsed.bestTimes : {}
+    };
   } catch {
     return getDefaultProgress();
   }
