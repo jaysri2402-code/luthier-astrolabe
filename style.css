@@ -87,6 +87,12 @@ body {
 
 .hud-value.critical {
   color: #ef4444;
+  animation: pulseWarn 0.9s ease-in-out infinite;
+}
+
+@keyframes pulseWarn {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 .hud-subvalue {
@@ -258,8 +264,10 @@ body {
   display: block;
   width: 100%;
   max-width: 960px;
+  max-height: calc(100vh - 170px);
   aspect-ratio: 960 / 640;
   height: auto;
+  object-fit: contain;
   background-color: #12151f;
   border: 1px solid var(--border-brass);
   border-radius: 4px;
