@@ -1053,7 +1053,7 @@ function setupInput() {
     if (el) el.addEventListener('click', fn);
   };
 
-  bindClick('btn-play', () => { loadLevel(1); showScreen('PLAYING'); });
+  bindClick('btn-play', () => { gameState.score = 0; updateHudScore(); loadLevel(1); showScreen('PLAYING'); });
   bindClick('btn-continue', () => { loadLevel(loadProgress().unlockedLevel || 1); showScreen('PLAYING'); });
   bindClick('btn-level-select', () => showScreen('LEVEL_SELECT'));
   bindClick('btn-how-to-play', () => showScreen('HOW_TO_PLAY'));
@@ -1080,7 +1080,7 @@ function setupInput() {
   bindClick('btn-gameover-restart', () => { resetLevel(); showScreen('PLAYING'); });
   bindClick('btn-gameover-menu', () => showScreen('MENU'));
   bindClick('btn-complete-menu', () => showScreen('MENU'));
-  bindClick('btn-play-again', () => { loadLevel(1); showScreen('PLAYING'); });
+  bindClick('btn-play-again', () => { gameState.score = 0; updateHudScore(); loadLevel(1); showScreen('PLAYING'); });
   bindClick('btn-victory-menu', () => showScreen('MENU'));
 
   const resetBtn = document.getElementById('btn-reset');
