@@ -1,7 +1,7 @@
 # G1651: Luthier Astrolabe
 
 - **Game ID:** G1651
-- **Developer:** JAYSRI S
+- **Developer:** Akshithaa K S
 - **Genre:** Strategy
 - **Difficulty:** Hard
 - **Total Levels:** 5
@@ -34,6 +34,7 @@ Players operate soundboard-fret astrolabe rigs across acoustic workshop benches,
 - `F`: Release string tension at Tuning Pegs
 - `Esc`: Close instrument interaction panel
 - `P`: Pause / Resume game
+- `M`: Mute / Unmute audio
 - `H`: Toggle collision debug overlay
 
 ## Project Structure
@@ -54,4 +55,9 @@ luthier-astrolabe/
 
 ## Local Execution & Testing
 1. Serve the project folder with any static HTTP server (e.g. `python -m http.server 8000` or VS Code Live Server) or open `index.html` directly in a modern browser.
-2. Open `tests.html` in a browser to run the 12 automated deterministic logic tests (`PASS`/`FAIL` indicators).
+2. Open `tests.html` in a browser to run the 16 automated deterministic logic tests (`PASS`/`FAIL` indicators).
+
+## GitHub Pages Deployment
+1. Push the repository to GitHub on the `main` branch.
+2. In repository **Settings → Pages**, set Source to **Deploy from a branch** (`main`, `/ (root)`).
+3. All asset paths are relative (`assets/backgrounds/...`), requiring no build step.
