@@ -105,6 +105,23 @@
     );
     localStorage.removeItem(SAVE_KEY);
 
+    // 7. Level Restart & State Reset
+    gameState.stringTension = 88;
+    gameState.barriersActive = true;
+    gameState.dawnRemaining = 12;
+    gameState.triangulationComplete = true;
+    resetLevel();
+    assert('resetLevel restores tension, barriers, countdown, and triangulation state',
+      gameState.stringTension === 0 &&
+      gameState.barriersActive === false &&
+      gameState.dawnRemaining === gameState.dawnDuration &&
+      gameState.triangulationComplete === false
+    );
+
+    // 8. Level Config Validation & Audio Clamping
+    assert('validateLevelsConfig validates all 5 levels', validateLevelsConfig() === true);
+    assert('clampUnit clamps out-of-range volume values', clampUnit(-0.5, 0.8) === 0 && clampUnit(1.5, 0.8) === 1 && clampUnit(NaN, 0.8) === 0.8);
+
     summaryEl.textContent = `Executed: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`;
   </script>
 </body>
