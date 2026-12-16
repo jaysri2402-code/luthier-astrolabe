@@ -1,7 +1,7 @@
 # G1651: Luthier Astrolabe
 
 - **Game ID:** G1651
-- **Developer:** Akshithaa K S
+- **Developer:** JAYSRI S
 - **Genre:** Strategy
 - **Difficulty:** Hard
 - **Total Levels:** 5
