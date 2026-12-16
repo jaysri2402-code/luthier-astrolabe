@@ -937,14 +937,6 @@ function setupInput() {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
     }
-    if (e.code === 'KeyM' && !e.repeat) {
-      audioState.muted = !audioState.muted;
-      const muteBtn = document.getElementById('btn-mute-toggle');
-      if (muteBtn) muteBtn.textContent = audioState.muted ? 'Unmute Audio' : 'Mute Audio';
-      applyAudioVolumes();
-      savePrefs();
-      return;
-    }
     if (e.code === 'KeyP' && !e.repeat) {
       if (gameState.screen === 'PLAYING') {
         showScreen('PAUSED');
