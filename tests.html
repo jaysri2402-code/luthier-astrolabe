@@ -122,6 +122,13 @@
     assert('validateLevelsConfig validates all 5 levels', validateLevelsConfig() === true);
     assert('clampUnit clamps out-of-range volume values', clampUnit(-0.5, 0.8) === 0 && clampUnit(1.5, 0.8) === 1 && clampUnit(NaN, 0.8) === 0.8);
 
+    // 9. Alignment Boundary & Accuracy Edge Cases
+    assert('shortestAngleDistance handles 180-degree opposite angles', shortestAngleDistance(0, 180) === 180);
+    assert('getAlignmentAccuracy returns 100% when aligned and 0% at 180° off',
+      getAlignmentAccuracy({ currentAltitude: 45, targetAltitude: 45 }) === 100 &&
+      getAlignmentAccuracy({ currentAltitude: 0, targetAltitude: 180 }) === 0
+    );
+
     summaryEl.textContent = `Executed: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`;
   </script>
 </body>
