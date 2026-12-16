@@ -1299,6 +1299,7 @@ function getActiveColliders() {
 }
 
 function movePlayerWithCollisions(moveX, moveY) {
+  if (moveX === 0 && moveY === 0) return;
   const maxStep = 8;
   const steps = Math.max(1, Math.ceil(Math.max(Math.abs(moveX), Math.abs(moveY)) / maxStep));
   const stepX = moveX / steps;
