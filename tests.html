@@ -93,11 +93,11 @@
     // 6. Saved Progress & Corrupted Data Recovery
     localStorage.setItem(SAVE_KEY, '{corrupted_json');
     const recovered = loadProgress();
-    assert('loadProgress recovers safely from corrupted JSON', recovered.unlockedLevel === 1);
+    assert('loadProgress recovers safely from corrupted JSON with all 5 levels unlocked', recovered.unlockedLevel === 5);
 
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ unlockedLevel: 99 }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ unlockedLevel: 1 }));
     const clamped = loadProgress();
-    assert('loadProgress clamps out-of-range unlockedLevel and fills missing fields',
+    assert('loadProgress unlocks all 5 levels and fills missing fields',
       clamped.unlockedLevel === 5 &&
       typeof clamped.completedLevels === 'object' &&
       typeof clamped.bestScores === 'object' &&

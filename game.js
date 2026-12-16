@@ -611,7 +611,7 @@ function spawnParticles(x, y, color, count = 14) {
 }
 
 function getDefaultProgress() {
-  return { unlockedLevel: 1, completedLevels: {}, bestScores: {}, bestTimes: {} };
+  return { unlockedLevel: gameState.totalLevels || 5, completedLevels: {}, bestScores: {}, bestTimes: {} };
 }
 
 function loadProgress() {
@@ -622,15 +622,10 @@ function loadProgress() {
     if (!parsed || typeof parsed !== 'object') return getDefaultProgress();
 
     const maxLvl = gameState.totalLevels || 5;
-    const rawLevel = parsed.unlockedLevel;
-    const unlockedLevel = (typeof rawLevel === 'number' && Number.isFinite(rawLevel))
-      ? Math.max(1, Math.min(maxLvl, Math.floor(rawLevel)))
-      : 1;
-
     const isPlainObj = (o) => Boolean(o && typeof o === 'object' && !Array.isArray(o));
 
     return {
-      unlockedLevel,
+      unlockedLevel: maxLvl,
       completedLevels: isPlainObj(parsed.completedLevels) ? parsed.completedLevels : {},
       bestScores: isPlainObj(parsed.bestScores) ? parsed.bestScores : {},
       bestTimes: isPlainObj(parsed.bestTimes) ? parsed.bestTimes : {}
@@ -700,7 +695,6 @@ function renderLevelSelectCards() {
   grid.innerHTML = '';
 
   for (const lvl of LEVELS) {
-    const unlocked = lvl.id <= prog.unlockedLevel;
     const completed = Boolean(prog.completedLevels[lvl.id]);
     const best = prog.bestScores[lvl.id] ?? 0;
     const bestTime = prog.bestTimes[lvl.id];
@@ -708,19 +702,16 @@ function renderLevelSelectCards() {
 
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'level-card' + (unlocked ? '' : ' locked');
-    card.disabled = !unlocked;
+    card.className = 'level-card';
     card.innerHTML = `
-      <strong>${unlocked ? '' : '🔒 '}${lvl.name}</strong>
+      <strong>${lvl.name}</strong>
       <span class="hud-subvalue">Difficulty: ${lvl.difficulty || 'Normal'}</span>
-      <span class="hud-subvalue">${completed ? `Completed · Best: ${best}${timeLabel}` : unlocked ? 'Unlocked' : 'Locked'}</span>
+      <span class="hud-subvalue">${completed ? `Completed · Best: ${best}${timeLabel}` : 'Unlocked'}</span>
     `;
-    if (unlocked) {
-      card.addEventListener('click', () => {
-        loadLevel(lvl.id);
-        showScreen('PLAYING');
-      });
-    }
+    card.addEventListener('click', () => {
+      loadLevel(lvl.id);
+      showScreen('PLAYING');
+    });
     grid.appendChild(card);
   }
 }

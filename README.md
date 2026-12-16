@@ -17,7 +17,7 @@ Players operate soundboard-fret astrolabe rigs across acoustic workshop benches,
 - **Dissonant String Tension:** Tension accumulates over time and on misaligned attempts. High tension activates vibrating red/orange string barriers; visit Tuning Pegs (`F`) to release tension.
 - **Dawn Countdown & Scoring:** Complete triangulation before the `MM:SS` dawn timer reaches `00:00`.
 
-## Levels
+## Levels (All 5 Unlocked by Default)
 1. **Level 1: First Alignment** (Beginner) — 2 rigs, `180s`, `8°` tolerance, no active barriers.
 2. **Level 2: Dissonant Workshop** (Advanced) — 3 rigs, `150s`, `6°` tolerance, 1 active barrier.
 3. **Level 3: Thermal Distortion** (Hard) — 4 rigs, `140s`, `5°` tolerance, 2 barriers, heated/cold thermal zones.
@@ -55,7 +55,7 @@ luthier-astrolabe/
 
 ## Local Execution & Testing
 1. Serve the project folder with any static HTTP server (e.g. `python -m http.server 8000` or VS Code Live Server) or open `index.html` directly in a modern browser.
-2. Open `tests.html` in a browser to run the 16 automated deterministic logic tests (`PASS`/`FAIL` indicators).
+2. Open `tests.html` in a browser to run the 18 automated deterministic logic tests (`PASS`/`FAIL` indicators) covering unrestricted level access and core mechanics.
 
 ## GitHub Pages Deployment
 1. Push the repository to GitHub on the `main` branch.
